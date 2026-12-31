@@ -3,11 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 
 /*
- * A chapter-by-chapter emotional arc.
- *
- * With no props it shows the home page's illustrative arc: hand-shaped values
- * that demonstrate the chart, not output of the analysis pipeline. Pass
- * `series` and `labels` to plot real results.
+ * A section-by-section emotional arc, printed on paper: ink lines,
+ * a key that doubles as the switches, and exact values on hover. Pages pair it
+ * with a table of the same numbers.
  */
 
 export interface ArcSeries {
@@ -17,11 +15,9 @@ export interface ArcSeries {
 }
 
 interface EmotionArcProps {
-  series?: ArcSeries[];
+  series: ArcSeries[];
   /** One label per point, shown in the hover tooltip. */
   labels?: string[];
-  title?: string;
-  badge?: string;
   xLabel?: string;
   /** Marks a point on the arc, e.g. the story's turn. */
   marker?: { index: number; label: string } | null;
@@ -34,11 +30,6 @@ interface EmotionArcProps {
   toggleable?: boolean;
   initiallyHidden?: string[];
   /**
-   * Fill the parent's height instead of taking a width-based one, so the chart
-   * can shrink to fit a page that doesn't scroll. The parent needs a set height.
-   */
-  fill?: boolean;
-  /**
    * Make the chart a picker: clicking anywhere on it reports the nearest point.
    * The marked point stays lit so it reads as the current selection.
    */
@@ -46,39 +37,16 @@ interface EmotionArcProps {
   selected?: number | null;
 }
 
-const ILLUSTRATIVE: ArcSeries[] = [
-  {
-    name: "Joy",
-    color: "#4D8937",
-    values: [0.55, 0.62, 0.5, 0.38, 0.3, 0.34, 0.26, 0.2, 0.42, 0.6, 0.74, 0.86],
-  },
-  {
-    name: "Sadness",
-    color: "#6B5B95",
-    values: [0.18, 0.2, 0.3, 0.42, 0.5, 0.46, 0.62, 0.7, 0.5, 0.34, 0.22, 0.14],
-  },
-  {
-    name: "Fear",
-    color: "#8B5E34",
-    values: [0.1, 0.16, 0.26, 0.3, 0.44, 0.58, 0.52, 0.66, 0.48, 0.3, 0.18, 0.1],
-  },
-  {
-    name: "Anger",
-    color: "#B4695A",
-    values: [0.08, 0.12, 0.22, 0.4, 0.34, 0.28, 0.46, 0.38, 0.24, 0.18, 0.1, 0.06],
-  },
-];
-
 // The chart draws in real pixels at whatever width it's given, so labels stay a
 // readable size on a phone instead of shrinking with a fixed 560-unit drawing.
 const DEFAULT_W = 560;
 const MIN_W = 240;
 const MIN_TICK_GAP = 28;
 
-/** Wide layouts keep the original 560×260 shape; narrow ones get taller. */
+/** Wide and low like a landscape; taller in proportion on a phone. */
 const heightFor = (width: number) =>
-  width >= 480 ? Math.round(width * (260 / 560)) : Math.round(Math.max(190, width * 0.7));
-const PAD = { top: 20, right: 16, bottom: 34, left: 16 };
+  Math.round(width >= 640 ? Math.min(420, Math.max(280, width * 0.36)) : Math.max(220, width * 0.72));
+const PAD = { top: 20, right: 16, bottom: 34, left: 12 };
 const AXIS_GUTTER = 28;
 
 /**
@@ -107,16 +75,13 @@ function smoothPath(pts: (readonly [number, number])[]) {
 const percent = (v: number) => `${Math.round(v * 100)}%`;
 
 export default function EmotionArc({
-  series = ILLUSTRATIVE,
+  series,
   labels,
-  title = "Emotional arc",
-  badge = series === ILLUSTRATIVE ? "Illustrative" : undefined,
   xLabel = "Chapter",
-  marker = series === ILLUSTRATIVE ? { index: 7, label: "the turn" } : null,
+  marker = null,
   scale = "fixed",
   toggleable = false,
   initiallyHidden = [],
-  fill = false,
   onSelect,
   selected = null,
 }: EmotionArcProps) {
@@ -125,22 +90,8 @@ export default function EmotionArc({
   const [drawn, setDrawn] = useState(false);
   const [hidden, setHidden] = useState(() => new Set(initiallyHidden));
   const [hover, setHover] = useState<number | null>(null);
-  const plotRef = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(DEFAULT_W);
-  const [room, setRoom] = useState<number | null>(null);
-  const H = fill && room !== null ? Math.round(Math.min(Math.max(110, room), W * 0.75)) : heightFor(W);
-
-  // In fill mode the plot area gets whatever height its parent leaves it.
-  useEffect(() => {
-    const plot = plotRef.current;
-    if (!fill || !plot) return undefined;
-    const observer = new ResizeObserver(([entry]) => {
-      const next = Math.floor(entry.contentRect.height);
-      setRoom((prev) => (prev === next ? prev : next));
-    });
-    observer.observe(plot);
-    return () => observer.disconnect();
-  }, [fill]);
+  const H = heightFor(W);
 
   // Match the drawing to the rendered width. ResizeObserver fires once on
   // observe, so this also sets the first measurement.
@@ -223,23 +174,8 @@ export default function EmotionArc({
   };
 
   return (
-    <div
-      ref={ref}
-      className={`${fill ? "flex h-full flex-col " : ""}rounded-2xl border border-stone-200 bg-stone-50/70 p-3 shadow-[0px_4px_24px_0px_rgba(142,142,142,0.18)] sm:rounded-3xl ${fill ? "sm:p-4" : "sm:p-6"}`}
-    >
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-serif text-lg text-[#113E00]">{title}</span>
-        {badge && (
-          <span className="text-xs uppercase tracking-[0.18em] text-stone-400">
-            {badge}
-          </span>
-        )}
-      </div>
-
-      <div
-        ref={plotRef}
-        className={fill ? "relative flex min-h-0 flex-1 items-center" : "relative"}
-      >
+    <div ref={ref}>
+      <div className="relative">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
@@ -258,16 +194,15 @@ export default function EmotionArc({
                 x2={W - PAD.right}
                 y1={y(f * yMax)}
                 y2={y(f * yMax)}
-                stroke="#e7e5e4"
-                strokeDasharray="3 5"
+                stroke="var(--rule)"
               />
               {scale === "auto" && (
                 <text
                   x={left - 8}
                   y={y(f * yMax) + 3.5}
-                  fontSize="10"
+                  fontSize="12"
                   textAnchor="end"
-                  fill="#a8a29e"
+                  fill="var(--ink-soft)"
                 >
                   {percent(f * yMax)}
                 </text>
@@ -285,10 +220,10 @@ export default function EmotionArc({
                 x2={x(marker.index)}
                 y1={PAD.top - 6}
                 y2={H - PAD.bottom}
-                stroke="#a8a29e"
+                stroke="var(--ink-soft)"
                 strokeDasharray="2 4"
               />
-              <text x={x(marker.index) + 6} y={PAD.top + 4} fontSize="11" fill="#78716c">
+              <text x={x(marker.index) + 6} y={PAD.top + 4} fontSize="12.5" fill="var(--ink-soft)">
                 {marker.label}
               </text>
             </g>
@@ -301,17 +236,17 @@ export default function EmotionArc({
                 x2={x(selected)}
                 y1={PAD.top - 6}
                 y2={H - PAD.bottom}
-                stroke="#4D8937"
+                stroke="var(--ink)"
                 strokeWidth={1.5}
               />
-              <circle cx={x(selected)} cy={H - PAD.bottom} r={3.5} fill="#4D8937" />
+              <circle cx={x(selected)} cy={H - PAD.bottom} r={3.5} fill="var(--ink)" />
               {visible.map((s) => (
                 <circle
                   key={`sel-${s.name}`}
                   cx={x(selected)}
                   cy={y(s.values[selected] ?? 0)}
                   r={4.5}
-                  fill="#fff"
+                  fill="var(--paper)"
                   stroke={s.color}
                   strokeWidth={2.5}
                 />
@@ -325,7 +260,7 @@ export default function EmotionArc({
               x2={x(hover)}
               y1={PAD.top - 6}
               y2={H - PAD.bottom}
-              stroke="#78716c"
+              stroke="var(--ink-soft)"
               strokeWidth={1}
             />
           )}
@@ -342,7 +277,7 @@ export default function EmotionArc({
                   d={smoothPath(pts)}
                   fill="none"
                   stroke={s.color}
-                  strokeWidth={i === 0 ? 3 : 2.25}
+                  strokeWidth={2.5}
                   strokeLinecap="round"
                   pathLength={1}
                   strokeDasharray="1"
@@ -361,7 +296,7 @@ export default function EmotionArc({
                         cx={px}
                         cy={py}
                         r={4}
-                        fill="#fff"
+                        fill="var(--paper)"
                         stroke={s.color}
                         strokeWidth={2}
                       />
@@ -376,10 +311,10 @@ export default function EmotionArc({
                 key={i}
                 x={x(i)}
                 y={H - 10}
-                fontSize="11"
+                fontSize="12.5"
                 textAnchor="middle"
                 fontWeight={selected === i ? 700 : 400}
-                fill={selected === i ? "#4D8937" : hover === i ? "#44403c" : "#a8a29e"}
+                fill={selected === i || hover === i ? "var(--ink)" : "var(--ink-soft)"}
               >
                 {i + 1}
               </text>
@@ -389,25 +324,25 @@ export default function EmotionArc({
 
         {hover !== null && visible.length > 0 && (
           <div
-            className="pointer-events-none absolute top-2 z-10 min-w-36 rounded-xl border border-stone-200 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur-sm"
+            className="pointer-events-none absolute top-2 z-10 min-w-36 bg-ink px-3.5 py-2.5 text-sm text-paper"
             style={
               x(hover) > W / 2
                 ? { right: `${100 - (x(hover) / W) * 100 + 2}%` }
                 : { left: `${(x(hover) / W) * 100 + 2}%` }
             }
           >
-            <div className="mb-1 font-semibold text-stone-800">
+            <div className="mb-1 font-medium">
               {labels?.[hover] ?? `${xLabel} ${hover + 1}`}
             </div>
             {[...visible]
               .sort((a, b) => (b.values[hover] ?? 0) - (a.values[hover] ?? 0))
               .map((s) => (
                 <div key={s.name} className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-1.5 text-stone-600">
-                    <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
+                  <span className="flex items-center gap-2">
+                    <span className="h-[3px] w-3.5" style={{ background: s.color }} />
                     {s.name}
                   </span>
-                  <span className="tabular-nums text-stone-800">
+                  <span className="tabular-nums">
                     {percent(s.values[hover] ?? 0)}
                   </span>
                 </div>
@@ -417,11 +352,11 @@ export default function EmotionArc({
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        <ul className="flex flex-wrap gap-x-5 gap-y-0.5">
           {series.map((s) => {
             const swatch = (
               <span
-                className="inline-block h-2 w-4 rounded-full"
+                className="inline-block h-[3px] w-5"
                 style={{ background: s.color }}
                 aria-hidden="true"
               />
@@ -433,15 +368,15 @@ export default function EmotionArc({
                     type="button"
                     onClick={() => toggle(s.name)}
                     aria-pressed={!hidden.has(s.name)}
-                    className={`flex items-center gap-1.5 rounded-full text-sm transition-opacity hover:text-stone-900 ${
-                      hidden.has(s.name) ? "text-stone-400 opacity-50" : "text-stone-600"
+                    className={`flex min-h-9 items-center gap-2 text-[0.95rem] hover:underline ${
+                      hidden.has(s.name) ? "text-ink-soft line-through decoration-1" : "text-ink"
                     }`}
                   >
                     {swatch}
                     {s.name}
                   </button>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-sm text-stone-600">
+                  <span className="flex items-center gap-2 text-sm">
                     {swatch}
                     {s.name}
                   </span>
@@ -450,7 +385,7 @@ export default function EmotionArc({
             );
           })}
         </ul>
-        <span className="text-xs text-stone-400">{xLabel}</span>
+        <span className="text-sm text-ink-soft">{xLabel}</span>
       </div>
     </div>
   );

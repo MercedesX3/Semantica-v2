@@ -1,41 +1,39 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Libre_Baskerville, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { IM_Fell_Double_Pica, Literata } from "next/font/google";
+import SiteNav from "@/components/SiteNav";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const libreBaskerville = Libre_Baskerville({
-  variable: "--font-libre-baskerville",
+const fell = IM_Fell_Double_Pica({
+  variable: "--font-fell",
   subsets: ["latin"],
   weight: "400",
+  style: ["normal", "italic"],
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const literata = Literata({
+  variable: "--font-literata",
   subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
-  title: "Semantica",
+  title: { default: "Semantica", template: "%s · Semantica" },
   description:
-    "Explore books based on their emotional DNA, themes, characters, and the way their stories feel.",
+    "Stories aren't just read. They're experienced. Semantica charts how a book feels from first page to last, and scores a soundtrack to read it by.",
 };
+
+export const viewport: Viewport = { themeColor: "#0F2B27" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${libreBaskerville.variable} ${inter.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${fell.variable} ${literata.variable} antialiased`}>
+      <body className="flex min-h-svh flex-col">
+        <a href="#main" className="skip">
+          Skip to content
+        </a>
+        <SiteNav />
+        {children}
+      </body>
     </html>
   );
 }

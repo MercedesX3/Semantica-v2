@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Check, Loader2, Pencil, RotateCw } from "lucide-react";
 import { createBookId, deleteAnalysis, saveAnalysis, toApiChapter } from "@/lib/api";
+import { keepBook } from "@/lib/library";
 import type { ChapterEmotions } from "@/workers/bookML.types";
 
 type SaveState =
@@ -24,15 +25,6 @@ function titleFromFileName(fileName: string) {
       .trim() || "Untitled"
   );
 }
-
-const input =
-  "mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 outline-none transition-colors focus:border-[#4D8937] focus:ring-2 focus:ring-[#4D8937]/20";
-
-const primary =
-  "inline-flex items-center gap-1.5 rounded-lg bg-[#4D8937] px-4 py-2 text-sm font-medium text-white transition-colors duration-300 hover:bg-[#3a6b2b] disabled:cursor-not-allowed disabled:opacity-60";
-
-const secondary =
-  "inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition-colors duration-300 hover:border-[#4D8937] hover:bg-[#4D8937]/10 hover:text-[#3a6b2b]";
 
 /**
  * Saves a finished upload analysis as soon as it arrives, then shows where it
@@ -86,6 +78,7 @@ export default function AnalysisSaveStatus({
       }
 
       savedId.current = nextId;
+      keepBook({ bookId: nextId, title: next.title, author: next.author, source: "upload" }, previousId);
       setDetails(next);
       setSave({ status: "saved" });
     } catch (err) {
@@ -126,14 +119,14 @@ export default function AnalysisSaveStatus({
     return (
       <form
         onSubmit={submitEdit}
-        className="mt-4 rounded-lg border border-stone-300 bg-white p-4 sm:p-5"
+        className="border-y-[1.5px] border-ink py-5"
       >
-        <p className="font-medium text-stone-900">Edit saved details</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm text-stone-600">
+        <p className="font-display text-2xl">Edit the title page</p>
+        <div className="mt-3 grid gap-x-10 gap-y-4 sm:grid-cols-2">
+          <label className="block text-sm text-ink-soft">
             Title
             <input
-              className={input}
+              className="field"
               value={editing.title}
               onChange={(e) => setEditing({ ...editing, title: e.target.value })}
               required
@@ -141,10 +134,10 @@ export default function AnalysisSaveStatus({
               autoFocus
             />
           </label>
-          <label className="block text-sm text-stone-600">
+          <label className="block text-sm text-ink-soft">
             Author
             <input
-              className={input}
+              className="field"
               value={editing.author}
               onChange={(e) => setEditing({ ...editing, author: e.target.value })}
               placeholder="Unknown"
@@ -153,10 +146,10 @@ export default function AnalysisSaveStatus({
           </label>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="submit" className={primary} disabled={!editing.title.trim()}>
+          <button type="submit" className="btn" disabled={!editing.title.trim()}>
             Save changes
           </button>
-          <button type="button" className={secondary} onClick={() => setEditing(null)}>
+          <button type="button" className="btn btn-line" onClick={() => setEditing(null)}>
             Cancel
           </button>
         </div>
@@ -166,39 +159,35 @@ export default function AnalysisSaveStatus({
 
   return (
     <div
-      className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 ${
-        save.status === "error"
-          ? "border-red-200 bg-red-50"
-          : "border-[#4D8937]/30 bg-[#4D8937]/5"
-      }`}
+      className={`flex flex-wrap items-center justify-between gap-4 border-y-[1.5px] py-4 ${save.status === "error" ? "border-alarm" : "border-ink"}`}
       role={save.status === "error" ? "alert" : "status"}
       aria-live="polite"
     >
       {save.status === "saving" && (
-        <div className="flex items-center gap-2 text-[#3a6b2b]">
+        <div className="flex items-center gap-2">
           <Loader2 className="h-5 w-5 flex-none animate-spin" />
-          <span className="font-medium">Saving analysis to Semantica...</span>
+          <span className="font-medium">Saving the scores to Semantica…</span>
         </div>
       )}
 
       {save.status === "saved" && (
         <>
-          <div className="min-w-0 text-[#3a6b2b]">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
               <Check className="h-5 w-5 flex-none" />
-              <span className="font-medium">Analysis saved</span>
+              <span className="font-medium">Saved, and kept in your library</span>
             </div>
-            <p className="mt-0.5 truncate pl-7 text-sm text-stone-600">
+            <p className="mt-0.5 truncate pl-7 text-sm text-ink-soft">
               {details.title} · {details.author}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={secondary} onClick={() => setEditing(details)}>
+            <button type="button" className="btn btn-line" onClick={() => setEditing(details)}>
               <Pencil className="h-4 w-4" />
               Edit details
             </button>
-            <Link href={`/analysis/${encodeURIComponent(bookId)}`} className={primary}>
-              View saved analysis →
+            <Link href={`/analysis/${encodeURIComponent(bookId)}`} className="btn">
+              Open its page
             </Link>
           </div>
         </>
@@ -206,14 +195,14 @@ export default function AnalysisSaveStatus({
 
       {save.status === "error" && (
         <>
-          <div className="flex min-w-0 items-start gap-2 text-red-800">
+          <div className="flex min-w-0 items-start gap-2 text-alarm">
             <AlertCircle className="mt-0.5 h-5 w-5 flex-none" />
             <div className="min-w-0">
               <p className="font-medium">Couldn&apos;t save this analysis</p>
               <p className="text-sm break-words">{save.error}</p>
             </div>
           </div>
-          <button type="button" className={secondary} onClick={retry}>
+          <button type="button" className="btn btn-line" onClick={retry}>
             <RotateCw className="h-4 w-4" />
             Try again
           </button>
