@@ -1,45 +1,225 @@
 @import "tailwindcss";
 
+/*
+ * Semantica's print shop. See docs/ART_DIRECTION.md.
+ *
+ * Product pages sit on lichen-grey paper in near-black green ink. A book's own
+ * inks arrive through the --sky-* variables, set inline where its world shows.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --paper: #e9ede3;
+  --paper-deep: #dbe2d4;
+  --paper-lift: #f3f6ee;
+  --ink: #10231f;
+  --ink-soft: #46594f;
+  --rule: #b3bfae;
+  --alarm: #a3171f;
+  /* Type and controls that sit directly on a world. */
+  --on-sky: #eef2de;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-libre-baskerville);
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-paper-lift: var(--paper-lift);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-alarm: var(--alarm);
+  --color-on-sky: var(--on-sky);
+  --font-sans: var(--font-literata), Georgia, serif;
+  --font-serif: var(--font-literata), Georgia, serif;
+  --font-display: var(--font-fell), "Iowan Old Style", Georgia, serif;
 }
 
-h1 {
-  font-family: var(--font-libre-baskerville);
-  color: #113E00;
-  font-weight: 600;
-  font-size: 96px;
-}
-
-h2 {
-  font-family: var(--font-libre-baskerville);
-  font-weight: 600;
-  font-size: 28px;
-  color: #4D8937;
-}
-
-p {
-  font-family: var(--font-inter);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--paper);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* A solid block of ink; hovering lifts the block and leaves its line. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.9rem;
+    padding: 0.55rem 1.35rem 0.6rem;
+    border: 1.5px solid var(--btn-ink, var(--ink));
+    border-radius: 2px;
+    background: var(--btn-ink, var(--ink));
+    color: var(--btn-paper, var(--paper));
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      background-color 160ms,
+      color 160ms;
+  }
+  .btn:hover:not(:disabled) {
+    background: transparent;
+    color: var(--btn-ink, var(--ink));
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-line {
+    background: transparent;
+    color: var(--btn-ink, var(--ink));
+  }
+  .btn-line:hover:not(:disabled) {
+    background: var(--btn-ink, var(--ink));
+    color: var(--btn-paper, var(--paper));
+  }
+  /* On a world, controls swap to that world's inks. */
+  .on-world {
+    color: var(--on-sky);
+  }
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .field {
+    width: 100%;
+    border: 0;
+    border-bottom: 1.5px solid var(--ink);
+    border-radius: 0;
+    background: transparent;
+    padding: 0.4rem 0;
+    font-size: 1.125rem;
+    color: var(--ink);
+  }
+  .field::placeholder {
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+  .field:focus-visible {
+    outline: none;
+    border-bottom-width: 3px;
+    margin-bottom: -1.5px;
+  }
+
+  /* A range input drawn as an engraved line with a stamp on it. */
+  .stylus {
+    appearance: none;
+    width: 100%;
+    height: 2.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .stylus::-webkit-slider-runnable-track {
+    height: 1.5px;
+    background: currentColor;
+  }
+  .stylus::-moz-range-track {
+    height: 1.5px;
+    background: currentColor;
+  }
+  .stylus::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.1rem;
+    height: 1.75rem;
+    margin-top: -0.85rem;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .stylus::-moz-range-thumb {
+    width: 1.1rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 1px;
+    background: currentColor;
+  }
+}
+
+/* Dark ground for controls laid over a busy part of a world. */
+@utility band {
+  --btn-ink: var(--on-band);
+  --btn-paper: var(--band);
+  background: var(--band);
+  color: var(--on-band);
+}
+
+/* Paper tooth, for the pages without a world behind them. */
+.paper {
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .2 0 0 0 0 .16 0 0 0 .11 -.02'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: 0;
+  z-index: 60;
+  transform: translateY(-120%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.7rem 1rem;
+}
+.skip:focus {
+  transform: translateY(0.75rem);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

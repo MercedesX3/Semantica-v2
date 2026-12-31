@@ -26,10 +26,6 @@ export interface ShelfBook {
   soundArchetype?: SoundArchetype;
 }
 
-// Placeholder copy until the real summaries are written.
-const DUMMY_SUMMARY =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.";
-
 export const BOOKS: ShelfBook[] = [
   {
     slug: "frankenstein",
@@ -37,7 +33,8 @@ export const BOOKS: ShelfBook[] = [
     author: "Mary Shelley",
     cover: "/covers/Frankenstein.jpg",
     bookId: "frankenstein",
-    summary: DUMMY_SUMMARY,
+    summary:
+      "An ambitious young student leaves Geneva determined to discover the secret of life. His story reaches us through letters sent home by an explorer, trapped in the ice on his way to the North Pole.",
   },
   {
     slug: "metamorphosis",
@@ -45,7 +42,8 @@ export const BOOKS: ShelfBook[] = [
     author: "Franz Kafka",
     cover: "/covers/Metamorphosis.jpg",
     bookId: "metamorphosis",
-    summary: DUMMY_SUMMARY,
+    summary:
+      "Gregor Samsa, a travelling salesman, wakes one rainy morning to find he has been changed into a monstrous insect. He is mostly worried about missing his train.",
   },
   {
     slug: "narrative-of-frederick-douglass",
@@ -53,7 +51,8 @@ export const BOOKS: ShelfBook[] = [
     author: "Frederick Douglass",
     cover: "/covers/NarrativeOfFrederickDouglass.jpeg",
     bookId: "narrative-of-frederick-douglass",
-    summary: DUMMY_SUMMARY,
+    summary:
+      "Frederick Douglass's own account of his early life in slavery in Maryland, of learning to read, and of what reading made possible. Published in 1845, when he was in his twenties.",
   },
   {
     slug: "pride-and-prejudice",
@@ -61,7 +60,8 @@ export const BOOKS: ShelfBook[] = [
     author: "Jane Austen",
     cover: "/covers/PrideAndPrejudice.jpeg",
     bookId: "pride-and-prejudice",
-    summary: DUMMY_SUMMARY,
+    summary:
+      "A wealthy bachelor takes the great house nearby, and every family with daughters takes notice. Elizabeth Bennet has opinions about all of it, and about his friend Mr. Darcy in particular.",
   },
   {
     slug: "the-great-gatsby",
@@ -69,7 +69,8 @@ export const BOOKS: ShelfBook[] = [
     author: "F. Scott Fitzgerald",
     cover: "/covers/TheGreatGatsby.jpg",
     bookId: "the-great-gatsby",
-    summary: DUMMY_SUMMARY,
+    summary:
+      "Nick Carraway rents a small house on Long Island beside a mansion that is lit up every weekend for strangers. Its owner, across the lawn, keeps looking at something on the other side of the bay.",
     soundArchetype: "contemporary",
   },
   {
@@ -78,7 +79,8 @@ export const BOOKS: ShelfBook[] = [
     author: "John Buchan",
     cover: "/covers/TheThirtyNineSteps.jpg",
     bookId: "the-thirty-nine-steps",
-    summary: DUMMY_SUMMARY,
+    summary:
+      "Richard Hannay is back in London and bored to death with it, until a stranger on the stairs asks for his help. Soon he is on the run through the Scottish hills.",
     soundArchetype: "thriller",
   },
   {
@@ -89,7 +91,8 @@ export const BOOKS: ShelfBook[] = [
     cover: "/covers/TheWorldOfTheWorlds.jpeg",
     bookId: "the-war-of-the-worlds",
     soundArchetype: "scifi",
-    summary: DUMMY_SUMMARY,
+    summary:
+      "Astronomers notice flashes on the surface of Mars. Then something comes down on a quiet common in Surrey, and people walk out from Woking to have a look at it.",
   },
 ];
 

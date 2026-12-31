@@ -1,14 +1,9 @@
-import PageShell from "@/components/PageShell";
+import type { Metadata } from "next";
 import StoredAnalysisView from "@/components/analysis/StoredAnalysisView";
 
-export default async function AnalysisPage({
-  params,
-}: PageProps<"/analysis/[bookId]">) {
-  const { bookId } = await params;
+export const metadata: Metadata = { title: "Emotional arc" };
 
-  return (
-    <PageShell>
-      <StoredAnalysisView bookId={decodeURIComponent(bookId)} />
-    </PageShell>
-  );
+export default async function AnalysisPage({ params }: PageProps<"/analysis/[bookId]">) {
+  const { bookId } = await params;
+  return <StoredAnalysisView bookId={decodeURIComponent(bookId)} />;
 }
